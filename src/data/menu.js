@@ -20,7 +20,7 @@ export const SPICE_LEVELS = [
 
 export const MENU_ITEMS = [
   {
-    id: "mohinga",
+    id: 1,
     name: "Garden Mohinga",
     description: "Rice noodle soup with catfish broth, banana stem, and crisp toppings.",
     price: 4500,
@@ -31,7 +31,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "tea-leaf",
+    id: 2,
     name: "Tea Leaf Salad",
     description: "Fermented tea leaves, roasted peanuts, sesame, tomato, and lime.",
     price: 5500,
@@ -42,7 +42,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "coconut-chicken",
+    id: 3,
     name: "Coconut Chicken Curry",
     description: "Slow-simmered chicken in coconut milk with turmeric and lemongrass.",
     price: 8500,
@@ -53,7 +53,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "grilled-prawns",
+    id: 4,
     name: "Charred River Prawns",
     description: "Grilled prawns with chili-lime butter and garden herbs.",
     price: 12000,
@@ -64,7 +64,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "spring-rolls",
+    id: 5,
     name: "Crisp Garden Rolls",
     description: "Vegetable spring rolls with sweet chili dipping sauce.",
     price: 3800,
@@ -75,7 +75,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1544025162-d766d81c35e4?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "pumpkin-soup",
+    id: 6,
     name: "Roasted Pumpkin Soup",
     description: "Silky pumpkin, ginger, and toasted pumpkin seeds.",
     price: 4200,
@@ -86,7 +86,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "beef-salad",
+    id: 7,
     name: "Seared Beef Salad",
     description: "Warm beef, cucumber, mint, and tamarind dressing.",
     price: 7800,
@@ -97,7 +97,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1546793665-c74683f339c1?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "coconut-rice",
+    id: 8,
     name: "Fragrant Coconut Rice",
     description: "Jasmine rice steamed with coconut milk and pandan.",
     price: 2500,
@@ -108,7 +108,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1516684738277-80de6c1e7c81?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "lime-soda",
+    id: 9,
     name: "Salted Lime Soda",
     description: "Fresh lime, a pinch of salt, and sparkling water.",
     price: 2200,
@@ -119,7 +119,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "iced-tea",
+    id: 10,
     name: "Jasmine Iced Tea",
     description: "House-brewed jasmine tea over ice with honey.",
     price: 1800,
@@ -130,7 +130,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "avocado-shake",
+    id: 11,
     name: "Avocado Shake",
     description: "Creamy avocado blended with condensed milk.",
     price: 3500,
@@ -141,7 +141,7 @@ export const MENU_ITEMS = [
       "https://images.unsplash.com/photo-1623065424302-7c0d6d0a0c0e?auto=format&fit=crop&w=800&q=80",
   },
   {
-    id: "mango-sticky",
+    id: 12,
     name: "Mango Sticky Rice",
     description: "Sweet coconut sticky rice with ripe mango.",
     price: 4800,
