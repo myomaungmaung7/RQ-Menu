@@ -121,21 +121,34 @@ export function OrderProvider({ children }) {
   );
 
   // Place an order by sending the cart data to the server and updating the state accordingly
+  // Place an order by sending the cart data to the server and updating the state accordingly
   const placeOrder = useCallback(async () => {
     if (!cart.length || isSubmitting) return;
 
     const orderPayload = {
-      tableId: Number(tableId),
-      items: cartItems
-        .map((item) => {
-          const numericItemId = Number(item.itemId ?? item.menuItemId ?? item.id);
+      tableId: Number(tableNumber),
+      items: cart
+        .map((line) => {
+          const numericItemId = Number(line.itemId ?? line.menuItemId ?? line.id);
+          const numericQty = Number(line.qty ?? line.quantity);
           return {
             itemId: numericItemId,
-            quantity: Number(item.quantity),
+            quantity: numericQty,
           };
         })
-        .filter((item) => Number.isInteger(item.itemId) && item.itemId > 0),
+        .filter(
+          (item) =>
+            Number.isInteger(item.itemId) &&
+            item.itemId > 0 &&
+            Number.isInteger(item.quantity) &&
+            item.quantity > 0
+        ),
     };
+
+    if (!orderPayload.items.length) {
+      showToast("Invalid menu item ID in cart.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
