@@ -2,22 +2,15 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react";
 import { MENU_ITEMS, RESTAURANT } from "../data/menu";
+import { createOrder } from "../api/orderApi";
 
 const OrderContext = createContext(null);
 
-const API_BASE_URL = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
-
-const STATUS_FLOW = [
-  { id: "sent", label: "Order sent to kitchen", delay: 0 },
-  { id: "preparing", label: "Preparing", delay: 3500 },
-  { id: "served", label: "Food served", delay: 10000 },
-];
-
+// Helper functions
 function getTableFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const queryTable = params.get("table");
@@ -30,10 +23,12 @@ function getTableFromUrl() {
   return Number.isFinite(table) && table > 0 ? table : RESTAURANT.defaultTable;
 }
 
+// Helper function to generate a unique key for each cart line based on item ID, spice level, and note
 function lineKey(itemId, spice, note) {
   return `${itemId}__${spice || "none"}__${(note || "").trim().toLowerCase()}`;
 }
 
+// OrderProvider component that manages the order state and provides it to child components
 export function OrderProvider({ children }) {
   const [tableNumber] = useState(getTableFromUrl);
   const [cart, setCart] = useState([]);
@@ -44,13 +39,16 @@ export function OrderProvider({ children }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [customizeItem, setCustomizeItem] = useState(null);
   const [billModalOpen, setBillModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState(null);
 
+  // Show a temporary toast message to the user
   const showToast = useCallback((message) => {
     setToast(message);
     window.setTimeout(() => setToast(null), 2200);
   }, []);
 
+  // Add an item to the cart, merging with existing lines if necessary
   const addToCart = useCallback((item, extras = {}) => {
     const spice = extras.spice || (item.spiceable ? "medium" : null);
     const note = extras.note?.trim() || "";
@@ -81,6 +79,7 @@ export function OrderProvider({ children }) {
     showToast(`${item.name} added to cart`);
   }, [showToast]);
 
+  // Update the quantity of a cart line, removing it if the quantity drops to zero
   const updateQty = useCallback((key, delta) => {
     setCart((prev) =>
       prev
@@ -91,33 +90,39 @@ export function OrderProvider({ children }) {
     );
   }, []);
 
+  // Remove a line from the cart based on its unique key
   const removeLine = useCallback((key) => {
     setCart((prev) => prev.filter((line) => line.key !== key));
   }, []);
 
+  // Calculate the total number of items in the cart
   const cartCount = useMemo(
     () => cart.reduce((sum, line) => sum + line.qty, 0),
     [cart]
   );
 
+  // Calculate the total price of items in the cart
   const cartTotal = useMemo(
     () => cart.reduce((sum, line) => sum + line.price * line.qty, 0),
     [cart]
   );
 
+  // Flatten all ordered items from the orders array for easy access
   const orderedItems = useMemo(
     () => orders.flatMap((order) => order.items),
     [orders]
   );
 
+  // Calculate the total price of all ordered items
   const orderedTotal = useMemo(
     () =>
       orderedItems.reduce((sum, line) => sum + line.price * line.qty, 0),
     [orderedItems]
   );
 
+  // Place an order by sending the cart data to the server and updating the state accordingly
   const placeOrder = useCallback(async () => {
-    if (!cart.length) return;
+    if (!cart.length || isSubmitting) return;
 
     const payload = {
       tableNumber: String(tableNumber),
@@ -129,44 +134,42 @@ export function OrderProvider({ children }) {
       })),
     };
 
+    setIsSubmitting(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || "Failed to place order");
-      }
-
-      const savedOrder = await res.json();
+      const savedOrder = await createOrder(payload);
 
       const newOrder = {
-        id: savedOrder.id ? `ORD-${savedOrder.id}` : `ORD-${Date.now().toString().slice(-6)}`,
+        id: savedOrder?.id
+          ? `ORD-${savedOrder.id}`
+          : `ORD-${Date.now().toString().slice(-6)}`,
         placedAt: new Date().toISOString(),
         items: cart,
-        total: savedOrder.totalAmount ? Number(savedOrder.totalAmount) : cartTotal,
+        total:
+          savedOrder?.totalAmount != null
+            ? Number(savedOrder.totalAmount)
+            : cartTotal,
       };
 
       setOrders((prev) => [...prev, newOrder]);
       setCart([]);
       setCartOpen(false);
-      // setBillRequested(false);
       setOrderStatus("sent");
       setView("status");
       showToast(`Table ${tableNumber} order placed`);
     } catch (err) {
-      showToast(err.message || "Could not place order");
+      showToast(err?.message || "Could not place order");
+    } finally {
+      setIsSubmitting(false);
     }
-  }, [cart, cartTotal, tableNumber, showToast]);
+  }, [cart, cartTotal, isSubmitting, tableNumber, showToast]);
 
+  // Request the bill by updating the state to indicate that the bill has been requested and opening the bill modal
   const requestBill = useCallback(() => {
     setBillRequested(true);
     setBillModalOpen(true);
   }, []);
 
+  // Prepare the context value with all state and functions to be provided to child components
   const value = {
     restaurant: RESTAURANT,
     tableNumber,
@@ -187,6 +190,7 @@ export function OrderProvider({ children }) {
     setCustomizeItem,
     billModalOpen,
     setBillModalOpen,
+    isSubmitting,
     toast,
     addToCart,
     updateQty,
@@ -201,6 +205,7 @@ export function OrderProvider({ children }) {
   );
 }
 
+// Custom hook to access the order context
 export function useOrder() {
   const ctx = useContext(OrderContext);
   if (!ctx) {
