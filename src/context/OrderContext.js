@@ -124,19 +124,22 @@ export function OrderProvider({ children }) {
   const placeOrder = useCallback(async () => {
     if (!cart.length || isSubmitting) return;
 
-    const payload = {
-      tableNumber: String(tableNumber),
-      items: cart.map((line) => ({
-        itemId: line.itemId,
-        quantity: line.qty,
-        spice: line.spice,
-        note: line.note,
-      })),
+    const orderPayload = {
+      tableId: Number(tableId),
+      items: cartItems
+        .map((item) => {
+          const numericItemId = Number(item.itemId ?? item.menuItemId ?? item.id);
+          return {
+            itemId: numericItemId,
+            quantity: Number(item.quantity),
+          };
+        })
+        .filter((item) => Number.isInteger(item.itemId) && item.itemId > 0),
     };
 
     setIsSubmitting(true);
     try {
-      const savedOrder = await createOrder(payload);
+      const savedOrder = await createOrder(orderPayload);
 
       const newOrder = {
         id: savedOrder?.id
